@@ -1,0 +1,355 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tab-bar{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;border:none;background:none;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--color-text-primary);font-weight:500;border-bottom:2px solid var(--color-text-primary)}
+.section{display:none}.section.active{display:block}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.field-row.full{grid-template-columns:1fr}
+.field-group{display:flex;flex-direction:column;gap:4px}
+label{font-size:12px;color:var(--color-text-secondary);font-weight:500}
+input,select,textarea{width:100%;font-size:13px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+textarea{resize:vertical;min-height:56px}
+.check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-text-primary);padding:6px 0}
+.check-row input[type=checkbox]{width:16px;height:16px;flex-shrink:0}
+.criteria-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.crit-item{display:flex;align-items:center;gap:8px;font-size:12px;padding:8px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);cursor:pointer;transition:background 0.15s}
+.crit-item.pass{border-color:var(--color-border-success);background:var(--color-background-success)}
+.crit-item.fail{border-color:var(--color-border-danger);background:var(--color-background-danger)}
+.crit-item.pass .crit-label{color:var(--color-text-success)}
+.crit-item.fail .crit-label{color:var(--color-text-danger)}
+.crit-label{font-size:12px;font-weight:500}
+.crit-icon{font-size:15px;flex-shrink:0}
+.btn-row{display:flex;gap:8px;margin-top:1rem}
+button{padding:8px 16px;font-size:13px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+button.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+button:hover{background:var(--color-background-secondary)}
+button.primary:hover{opacity:0.85;background:var(--color-text-primary)}
+.score-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500}
+.score-a{background:var(--color-background-success);color:var(--color-text-success)}
+.score-b{background:var(--color-background-warning);color:var(--color-text-warning)}
+.score-c{background:var(--color-background-danger);color:var(--color-text-danger)}
+.list-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:10px;background:var(--color-background-primary)}
+.list-card:hover{border-color:var(--color-border-secondary)}
+.list-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.list-meta{display:flex;gap:16px;font-size:12px;color:var(--color-text-secondary);flex-wrap:wrap}
+.list-meta span{display:flex;align-items:center;gap:4px}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.tag.email{background:var(--color-background-info);color:var(--color-text-info)}
+.tag.priority{background:var(--color-background-success);color:var(--color-text-success)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.filter-bar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.filter-bar input,.filter-bar select{width:auto;font-size:12px;padding:5px 10px}
+.empty{text-align:center;padding:3rem;color:var(--color-text-tertiary);font-size:13px}
+.del-btn{font-size:12px;padding:4px 8px;color:var(--color-text-danger);border-color:var(--color-border-danger);background:none}
+.del-btn:hover{background:var(--color-background-danger)}
+.warn{font-size:12px;color:var(--color-text-warning);display:flex;align-items:center;gap:4px;margin-top:4px}
+</style>
+
+<h2 class="sr-only">Mexico Instagram influencer screening tool — add, evaluate, and export qualified influencer records</h2>
+
+<div style="padding:1rem 0">
+
+<div class="tab-bar">
+  <button class="tab active" onclick="switchTab('add')"><i class="ti ti-plus" aria-hidden="true" style="font-size:14px;margin-right:4px"></i>Add influencer</button>
+  <button class="tab" onclick="switchTab('list')"><i class="ti ti-list" aria-hidden="true" style="font-size:14px;margin-right:4px"></i>Screened list <span id="count-badge" style="margin-left:4px;background:var(--color-background-secondary);border-radius:20px;padding:1px 7px;font-size:11px">0</span></button>
+</div>
+
+<div id="tab-add" class="section active">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+
+    <div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;font-weight:500">Profile info</p>
+
+      <div class="field-row full">
+        <div class="field-group">
+          <label>Instagram ID *</label>
+          <input id="f-ig" type="text" placeholder="@username">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Full name / display name</label>
+          <input id="f-name" type="text" placeholder="Name on profile">
+        </div>
+        <div class="field-group">
+          <label>Content category *</label>
+          <select id="f-cat">
+            <option value="">Select...</option>
+            <option>Gaming</option>
+            <option>Entertainment</option>
+            <option>Sports</option>
+            <option>Fashion</option>
+            <option>Beauty</option>
+            <option>Modeling</option>
+            <option>Lifestyle</option>
+            <option>Real-person / vlog</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-group">
+          <label>Follower count *</label>
+          <input id="f-followers" type="number" placeholder="e.g. 90000">
+        </div>
+        <div class="field-group">
+          <label>Days since last post *</label>
+          <input id="f-days" type="number" placeholder="e.g. 7">
+          <div id="days-warn" class="warn" style="display:none"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Over 15 days — account inactive</div>
+        </div>
+      </div>
+
+      <div class="field-row full">
+        <div class="field-group">
+          <label>Avg views (last 5 videos) *</label>
+          <input id="f-views" type="number" placeholder="e.g. 35000">
+          <div id="views-warn" class="warn" style="display:none"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Below 1/3 of followers — low engagement</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <p style="font-size:12px;color:var(--color-text-secondary);font-weight:500;margin-bottom:8px">Contact info</p>
+        <div class="field-row full"><div class="field-group"><label>Email address</label><input id="f-email" type="email" placeholder="collab@email.com"></div></div>
+        <div class="field-row">
+          <div class="field-group"><label>WhatsApp</label><input id="f-wa" type="text" placeholder="+52 ..."></div>
+          <div class="field-group"><label>Telegram</label><input id="f-tg" type="text" placeholder="@handle"></div>
+        </div>
+        <div class="field-row full"><div class="field-group"><label>Other contact</label><input id="f-other" type="text" placeholder="TikTok, YouTube link, etc."></div></div>
+      </div>
+
+      <div class="field-row full">
+        <div class="field-group"><label>Notes</label><textarea id="f-notes" placeholder="Observations about content quality, audience, style..."></textarea></div>
+      </div>
+    </div>
+
+    <div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;font-weight:500">Criteria checklist</p>
+      <div class="criteria-grid" id="crit-grid">
+        <div class="crit-item" id="c1" onclick="toggleCrit('c1')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Followers 10K–500K</span></div>
+        <div class="crit-item" id="c2" onclick="toggleCrit('c2')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Active (posted ≤15 days)</span></div>
+        <div class="crit-item" id="c3" onclick="toggleCrit('c3')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Views ≥ 1/3 followers</span></div>
+        <div class="crit-item" id="c4" onclick="toggleCrit('c4')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Likes look genuine</span></div>
+        <div class="crit-item" id="c5" onclick="toggleCrit('c5')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Appears 18+</span></div>
+        <div class="crit-item" id="c6" onclick="toggleCrit('c6')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Contact info available</span></div>
+        <div class="crit-item" id="c7" onclick="toggleCrit('c7')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Right content type</span></div>
+        <div class="crit-item" id="c8" onclick="toggleCrit('c8')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Not political/news/AI</span></div>
+        <div class="crit-item" id="c9" onclick="toggleCrit('c9')"><i class="ti ti-circle-check crit-icon" aria-hidden="true"></i><span class="crit-label">Real person on camera</span></div>
+      </div>
+
+      <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;background:var(--color-background-secondary);margin-bottom:1rem">
+        <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;font-weight:500">Auto-checks (from fields)</p>
+        <div class="check-row"><input type="checkbox" id="auto-followers" disabled><label for="auto-followers">Follower count in range</label></div>
+        <div class="check-row"><input type="checkbox" id="auto-activity" disabled><label for="auto-activity">Posted within 15 days</label></div>
+        <div class="check-row"><input type="checkbox" id="auto-views" disabled><label for="auto-views">Avg views passes threshold</label></div>
+        <div class="check-row"><input type="checkbox" id="auto-email" disabled><label for="auto-email">Email address on file</label></div>
+      </div>
+
+      <div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px;margin-bottom:1rem">
+        <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:6px;font-weight:500">Priority tier</p>
+        <div id="priority-display" style="font-size:13px;color:var(--color-text-tertiary)">Fill in profile data to calculate</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" onclick="addInfluencer()"><i class="ti ti-check" aria-hidden="true" style="margin-right:4px"></i>Save to list</button>
+        <button onclick="clearForm()"><i class="ti ti-x" aria-hidden="true" style="margin-right:4px"></i>Clear</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-list" class="section">
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">Total screened</div></div>
+    <div class="stat"><div class="stat-val" id="s-priority">0</div><div class="stat-lbl">Priority (email + real)</div></div>
+    <div class="stat"><div class="stat-val" id="s-noemail">0</div><div class="stat-lbl">Good traffic, no email</div></div>
+    <div class="stat"><div class="stat-val" id="s-rejected">0</div><div class="stat-lbl">Flagged / rejected</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <input id="search" type="text" placeholder="Search @handle or name..." style="flex:1;min-width:160px" oninput="renderList()">
+    <select id="filter-cat" onchange="renderList()"><option value="">All categories</option><option>Gaming</option><option>Entertainment</option><option>Sports</option><option>Fashion</option><option>Beauty</option><option>Modeling</option><option>Lifestyle</option><option>Real-person / vlog</option><option>Other</option></select>
+    <select id="filter-tier" onchange="renderList()"><option value="">All tiers</option><option value="A">Priority</option><option value="B">Good traffic</option><option value="C">Flagged</option></select>
+    <button onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true" style="margin-right:4px"></i>Export CSV</button>
+  </div>
+
+  <div id="list-container"></div>
+</div>
+
+</div>
+
+<script>
+let db = JSON.parse(localStorage.getItem('mx_influencers') || '[]');
+const critState = {};
+['c1','c2','c3','c4','c5','c6','c7','c8','c9'].forEach(c => critState[c] = null);
+
+function save(){try{localStorage.setItem('mx_influencers',JSON.stringify(db))}catch(e){}}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+  if(t==='list'){updateStats();renderList();}
+}
+
+function toggleCrit(id){
+  const el=document.getElementById(id);
+  if(critState[id]===null||critState[id]===false){critState[id]=true;el.classList.add('pass');el.classList.remove('fail');}
+  else if(critState[id]===true){critState[id]=false;el.classList.add('fail');el.classList.remove('pass');}
+  else{critState[id]=null;el.classList.remove('pass','fail');}
+  updatePriority();
+}
+
+function v(id){return document.getElementById(id).value.trim();}
+
+function liveCheck(){
+  const followers=parseInt(v('f-followers'))||0;
+  const days=parseInt(v('f-days'))||0;
+  const views=parseInt(v('f-views'))||0;
+  const email=v('f-email');
+  const threshold=followers/3;
+
+  document.getElementById('auto-followers').checked=followers>=10000&&followers<=500000;
+  document.getElementById('auto-activity').checked=days>0&&days<=15;
+  document.getElementById('auto-views').checked=views>0&&views>=threshold;
+  document.getElementById('auto-email').checked=email.length>0;
+
+  document.getElementById('days-warn').style.display=days>15?'flex':'none';
+  document.getElementById('views-warn').style.display=(views>0&&followers>0&&views<threshold)?'flex':'none';
+
+  if(followers>=10000&&followers<=500000){critState['c1']=true;document.getElementById('c1').classList.add('pass');document.getElementById('c1').classList.remove('fail');}
+  if(days>0&&days<=15){critState['c2']=true;document.getElementById('c2').classList.add('pass');document.getElementById('c2').classList.remove('fail');}
+  else if(days>15){critState['c2']=false;document.getElementById('c2').classList.add('fail');document.getElementById('c2').classList.remove('pass');}
+  if(views>0&&followers>0&&views>=threshold){critState['c3']=true;document.getElementById('c3').classList.add('pass');document.getElementById('c3').classList.remove('fail');}
+  else if(views>0&&views<threshold){critState['c3']=false;document.getElementById('c3').classList.add('fail');document.getElementById('c3').classList.remove('pass');}
+  if(email){critState['c6']=true;document.getElementById('c6').classList.add('pass');document.getElementById('c6').classList.remove('fail');}
+  updatePriority();
+}
+
+function calcTier(){
+  const followers=parseInt(v('f-followers'))||0;
+  const days=parseInt(v('f-days'))||0;
+  const views=parseInt(v('f-views'))||0;
+  const email=v('f-email');
+  const hasRealPerson=critState['c9']===true;
+  const notBad=critState['c8']!==false&&critState['c5']!==false&&critState['c2']!==false&&critState['c3']!==false;
+  if(!notBad)return'C';
+  if(email&&hasRealPerson)return'A';
+  if(!email&&hasRealPerson&&views>=(followers/3))return'B';
+  return'B';
+}
+
+function updatePriority(){
+  const t=calcTier();
+  const el=document.getElementById('priority-display');
+  if(t==='A')el.innerHTML='<span class="score-badge score-a"><i class="ti ti-star" aria-hidden="true"></i>Priority — real person + email</span>';
+  else if(t==='B')el.innerHTML='<span class="score-badge score-b"><i class="ti ti-eye" aria-hidden="true"></i>Good traffic — no email yet</span>';
+  else el.innerHTML='<span class="score-badge score-c"><i class="ti ti-alert-circle" aria-hidden="true"></i>Flagged — review criteria</span>';
+}
+
+['f-followers','f-days','f-views','f-email'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',liveCheck);
+});
+
+function addInfluencer(){
+  const ig=v('f-ig');
+  if(!ig){alert('Instagram ID is required.');return;}
+  const followers=parseInt(v('f-followers'))||0;
+  const days=parseInt(v('f-days'))||null;
+  const views=parseInt(v('f-views'))||null;
+  const tier=calcTier();
+  const rec={
+    id:Date.now(),ig,name:v('f-name'),cat:v('f-cat'),followers,days,views,
+    email:v('f-email'),wa:v('f-wa'),tg:v('f-tg'),other:v('f-other'),notes:v('f-notes'),
+    criteria:{...critState},tier,date:new Date().toISOString().slice(0,10)
+  };
+  db.push(rec);save();
+  document.getElementById('count-badge').textContent=db.length;
+  clearForm();
+  alert('Saved: '+ig+' ('+tier+' tier)');
+}
+
+function clearForm(){
+  ['f-ig','f-name','f-followers','f-days','f-views','f-email','f-wa','f-tg','f-other','f-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-cat').value='';
+  ['c1','c2','c3','c4','c5','c6','c7','c8','c9'].forEach(c=>{critState[c]=null;document.getElementById(c).classList.remove('pass','fail');});
+  ['auto-followers','auto-activity','auto-views','auto-email'].forEach(id=>document.getElementById(id).checked=false);
+  document.getElementById('priority-display').textContent='Fill in profile data to calculate';
+  document.getElementById('days-warn').style.display='none';
+  document.getElementById('views-warn').style.display='none';
+}
+
+function deleteRecord(id){
+  if(!confirm('Remove this influencer?'))return;
+  db=db.filter(r=>r.id!==id);save();updateStats();renderList();
+  document.getElementById('count-badge').textContent=db.length;
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=db.length;
+  document.getElementById('s-priority').textContent=db.filter(r=>r.tier==='A').length;
+  document.getElementById('s-noemail').textContent=db.filter(r=>r.tier==='B').length;
+  document.getElementById('s-rejected').textContent=db.filter(r=>r.tier==='C').length;
+}
+
+function renderList(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const cat=document.getElementById('filter-cat').value;
+  const tier=document.getElementById('filter-tier').value;
+  let rows=db.filter(r=>{
+    if(q&&!r.ig.toLowerCase().includes(q)&&!(r.name||'').toLowerCase().includes(q))return false;
+    if(cat&&r.cat!==cat)return false;
+    if(tier&&r.tier!==tier)return false;
+    return true;
+  });
+  const c=document.getElementById('list-container');
+  if(!rows.length){c.innerHTML='<div class="empty"><i class="ti ti-search" aria-hidden="true" style="font-size:24px;display:block;margin-bottom:8px"></i>No influencers match the current filter</div>';return;}
+  c.innerHTML=rows.sort((a,b)=>a.tier.localeCompare(b.tier)).map(r=>{
+    const tierBadge=r.tier==='A'?'<span class="score-badge score-a" style="font-size:11px;padding:2px 8px"><i class="ti ti-star" aria-hidden="true" style="font-size:11px"></i>Priority</span>':r.tier==='B'?'<span class="score-badge score-b" style="font-size:11px;padding:2px 8px">Good traffic</span>':'<span class="score-badge score-c" style="font-size:11px;padding:2px 8px">Flagged</span>';
+    const contacts=[];
+    if(r.email)contacts.push('<span class="tag email"><i class="ti ti-mail" aria-hidden="true" style="font-size:11px"></i> '+r.email+'</span>');
+    if(r.wa)contacts.push('<span class="tag"><i class="ti ti-brand-whatsapp" aria-hidden="true" style="font-size:11px"></i> '+r.wa+'</span>');
+    if(r.tg)contacts.push('<span class="tag"><i class="ti ti-brand-telegram" aria-hidden="true" style="font-size:11px"></i> '+r.tg+'</span>');
+    const fmtN=n=>n>=1000?(n/1000).toFixed(1)+'K':n;
+    return`<div class="list-card">
+      <div class="list-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--color-background-info);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--color-text-info)">${(r.ig.replace('@','')[0]||'?').toUpperCase()}</div>
+          <div><p style="font-size:14px;font-weight:500;color:var(--color-text-primary)">${r.ig}</p><p style="font-size:12px;color:var(--color-text-secondary)">${r.name||r.cat||''}</p></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">${tierBadge}<button class="del-btn" onclick="deleteRecord(${r.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></div>
+      </div>
+      <div class="list-meta">
+        ${r.followers?`<span><i class="ti ti-users" aria-hidden="true" style="font-size:13px"></i> ${fmtN(r.followers)}</span>`:''}
+        ${r.views?`<span><i class="ti ti-player-play" aria-hidden="true" style="font-size:13px"></i> ${fmtN(r.views)} avg</span>`:''}
+        ${r.days?`<span><i class="ti ti-clock" aria-hidden="true" style="font-size:13px"></i> ${r.days}d ago</span>`:''}
+        ${r.cat?`<span><i class="ti ti-tag" aria-hidden="true" style="font-size:13px"></i> ${r.cat}</span>`:''}
+        <span style="color:var(--color-text-tertiary)">${r.date}</span>
+      </div>
+      ${contacts.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${contacts.join('')}</div>`:''}
+      ${r.notes?`<p style="font-size:12px;color:var(--color-text-secondary);margin-top:8px;border-top:0.5px solid var(--color-border-tertiary);padding-top:8px">${r.notes}</p>`:''}
+    </div>`;
+  }).join('');
+}
+
+function exportCSV(){
+  if(!db.length){alert('No influencers to export yet.');return;}
+  const rows=[['Instagram ID','Name','Category','Followers','Days since post','Avg views (5 vids)','Email','WhatsApp','Telegram','Other contact','Tier','Date added','Notes']];
+  db.forEach(r=>rows.push([r.ig,r.name||'',r.cat||'',r.followers||'',r.days||'',r.views||'',r.email||'',r.wa||'',r.tg||'',r.other||'',r.tier,r.date,r.notes||'']));
+  const csv=rows.map(r=>r.map(c=>'"'+(String(c)).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='mexico_influencers_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+document.getElementById('count-badge').textContent=db.length;
+updateStats();
+</script>
